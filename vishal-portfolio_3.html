@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Vishal Vinayagaraj — Developer in the Driver's Seat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Orbitron:wght@600;800&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --asphalt:#15171c;
+    --tarmac:#23262e;
+    --chrome:#ffffff;
+    --racing-red:#ff3b4e;
+    --signal-yellow:#ffd23f;
+    --speed-blue:#3fd6ff;
+    --tape-line:#fffbe8;
+    --muted:#aab1bd;
+    --font-display:'Orbitron',sans-serif;
+    --font-head:'Rajdhani',sans-serif;
+    --font-body:'Inter',sans-serif;
+    --font-mono:'Space Mono',monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--asphalt);
+    color:var(--chrome);
+    font-family:var(--font-body);
+    overflow-x:hidden;
+  }
+  a{color:inherit;text-decoration:none}
+  .container{max-width:1100px;margin:0 auto;padding:0 24px}
+
+  /* road texture backdrop */
+  body::before{
+    content:"";
+    position:fixed; inset:0; z-index:-1;
+    background:
+      repeating-linear-gradient(180deg, transparent 0 38px, var(--tape-line) 38px 46px, transparent 46px 60px) center/2px 100% no-repeat,
+      radial-gradient(circle at 18% 8%, rgba(63,214,255,.22), transparent 42%),
+      radial-gradient(circle at 88% 78%, rgba(255,59,78,.22), transparent 42%),
+      radial-gradient(circle at 50% 100%, rgba(255,210,63,.10), transparent 50%),
+      var(--asphalt);
+    opacity:.7;
+  }
+  .stripe{
+    position:fixed; top:0; left:0; width:100%; height:5px; z-index:60;
+    background:linear-gradient(90deg,var(--racing-red),var(--signal-yellow),var(--speed-blue),var(--racing-red));
+    background-size:200% 100%;
+    animation:stripe-move 6s linear infinite;
+  }
+  @keyframes stripe-move{0%{background-position:0% 0}100%{background-position:200% 0}}
+  @media (prefers-reduced-motion: reduce){.stripe{animation:none}}
+
+  /* ===== NAV ===== */
+  header{
+    position:sticky; top:0; z-index:50;
+    background:rgba(21,23,28,.85);
+    backdrop-filter:blur(8px);
+    border-bottom:2px solid var(--signal-yellow);
+    box-shadow:0 2px 18px rgba(255,210,63,.15);
+  }
+  .nav{display:flex;align-items:center;justify-content:space-between;padding:14px 24px}
+  .plate{
+    font-family:var(--font-mono);
+    font-weight:700;
+    letter-spacing:2px;
+    background:var(--chrome);
+    color:var(--asphalt);
+    padding:6px 14px;
+    border:3px solid var(--asphalt);
+    border-radius:4px;
+    box-shadow:0 0 0 2px var(--signal-yellow);
+  }
+  .nav ul{display:flex;gap:26px;list-style:none}
+  .nav a{font-family:var(--font-head);font-weight:600;letter-spacing:.5px;font-size:1.02rem;color:var(--muted);transition:color .2s}
+  .nav a:hover{color:var(--signal-yellow)}
+
+  /* ===== HERO ===== */
+  .hero{padding:90px 0 70px;position:relative}
+  .hero .eyebrow{
+    font-family:var(--font-mono);
+    color:var(--signal-yellow);
+    letter-spacing:3px;
+    font-size:.82rem;
+    text-transform:uppercase;
+    display:inline-block;
+    margin-bottom:18px;
+  }
+  .hero h1{
+    font-family:var(--font-display);
+    font-size:clamp(2.4rem,6vw,4.4rem);
+    line-height:1.05;
+    font-weight:800;
+    text-transform:uppercase;
+    letter-spacing:1px;
+  }
+  .hero h1 span{color:var(--racing-red);text-shadow:0 0 24px rgba(255,59,78,.55)}
+  .hero p.lead{
+    font-family:var(--font-head);
+    font-size:1.3rem;
+    color:var(--chrome);
+    opacity:.85;
+    margin-top:18px;
+    max-width:600px;
+  }
+  .hero-ctas{display:flex;gap:14px;margin-top:34px;flex-wrap:wrap}
+  .btn{
+    font-family:var(--font-head);
+    font-weight:700;
+    font-size:1.02rem;
+    padding:12px 26px;
+    border-radius:3px;
+    border:2px solid var(--chrome);
+    transition:transform .15s, background .2s;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+  }
+  .btn:hover{transform:translateY(-2px)}
+  .btn-fill{background:linear-gradient(135deg,var(--racing-red),#ff7a52);border-color:var(--racing-red);color:#fff;box-shadow:0 0 20px rgba(255,59,78,.35)}
+  .btn-fill:hover{background:linear-gradient(135deg,#ff5c6c,#ff8f63);box-shadow:0 0 28px rgba(255,59,78,.55)}
+  .btn-ghost{color:var(--chrome)}
+  .btn-ghost:hover{background:var(--signal-yellow);color:var(--asphalt);border-color:var(--signal-yellow);box-shadow:0 0 20px rgba(255,210,63,.45)}
+
+  /* speedometer */
+  .gauge-wrap{
+    position:absolute; right:24px; top:90px;
+    width:230px; height:230px;
+    display:none;
+  }
+  @media(min-width:900px){.gauge-wrap{display:block}}
+  .gauge-wrap svg{width:100%;height:100%}
+  .gauge-label{
+    position:absolute; bottom:8px; left:0; right:0; text-align:center;
+    font-family:var(--font-mono); font-size:.78rem; color:var(--muted); letter-spacing:1px;
+  }
+
+  /* ===== SECTION SHARED ===== */
+  section{padding:70px 0}
+  .section-head{margin-bottom:42px}
+  .tag{
+    font-family:var(--font-mono);
+    color:var(--speed-blue);
+    letter-spacing:3px;
+    font-size:.78rem;
+    text-transform:uppercase;
+  }
+  .section-title{
+    font-family:var(--font-display);
+    font-size:clamp(1.8rem,4vw,2.6rem);
+    font-weight:700;
+    text-transform:uppercase;
+    margin-top:8px;
+    letter-spacing:.5px;
+  }
+
+  /* ===== ABOUT / DASHBOARD ===== */
+  .dash{
+    display:grid;
+    grid-template-columns:1.1fr .9fr;
+    gap:36px;
+  }
+  @media(max-width:800px){.dash{grid-template-columns:1fr}}
+  .dash-card{
+    background:var(--tarmac);
+    border:1px solid #33373f;
+    border-radius:10px;
+    padding:28px;
+  }
+  .dash-card h3{font-family:var(--font-head);font-size:1.3rem;color:var(--signal-yellow);margin-bottom:14px;letter-spacing:.4px}
+  .dash-card p{color:var(--muted);line-height:1.7;font-size:.98rem}
+  .stat-row{display:flex;gap:18px;margin-top:22px;flex-wrap:wrap}
+  .stat{
+    flex:1; min-width:120px;
+    background:var(--asphalt);
+    border:1px solid #33373f;
+    border-radius:8px;
+    padding:14px 16px;
+    text-align:center;
+  }
+  .stat .num{font-family:var(--font-mono);font-size:1.6rem;color:var(--speed-blue);font-weight:700}
+  .stat .lbl{font-size:.74rem;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-top:4px}
+
+  .fuel-row{margin-top:16px}
+  .fuel-item{margin-bottom:16px}
+  .fuel-top{display:flex;justify-content:space-between;font-family:var(--font-head);font-size:.95rem;margin-bottom:6px}
+  .fuel-top .pct{font-family:var(--font-mono);color:var(--signal-yellow);font-size:.85rem}
+  .fuel-bar{height:10px;background:var(--asphalt);border:1px solid #33373f;border-radius:6px;overflow:hidden}
+  .fuel-fill{height:100%;background:linear-gradient(90deg,var(--racing-red),var(--signal-yellow),var(--speed-blue));border-radius:6px;box-shadow:0 0 10px rgba(255,210,63,.4)}
+
+  /* ===== ROAD TIMELINE (education) ===== */
+  .road{position:relative;margin-top:50px;padding-left:30px;border-left:3px dashed var(--signal-yellow)}
+  .stop{position:relative;padding-bottom:38px}
+  .stop:last-child{padding-bottom:0}
+  .stop::before{
+    content:"";
+    position:absolute; left:-39px; top:2px;
+    width:16px;height:16px;border-radius:50%;
+    background:var(--racing-red); border:3px solid var(--asphalt);
+    box-shadow:0 0 0 3px var(--signal-yellow), 0 0 14px rgba(255,59,78,.5);
+  }
+  .stop .when{font-family:var(--font-mono);color:var(--speed-blue);font-size:.8rem;letter-spacing:1px}
+  .stop h4{font-family:var(--font-head);font-size:1.15rem;margin-top:4px}
+  .stop p{color:var(--muted);font-size:.92rem;margin-top:4px;max-width:520px}
+
+  /* ===== PROJECTS / GARAGE ===== */
+  .garage-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:26px}
+  .car-card{
+    background:var(--tarmac);
+    border:1px solid #33373f;
+    border-radius:12px;
+    padding:26px;
+    position:relative;
+    overflow:hidden;
+    transition:transform .2s, border-color .2s;
+  }
+  .car-card:hover{transform:translateY(-4px);border-color:var(--signal-yellow);box-shadow:0 8px 30px rgba(255,210,63,.18)}
+  .badge{
+    position:absolute; top:18px; right:18px;
+    font-family:var(--font-mono); font-size:.68rem; letter-spacing:1px;
+    padding:5px 10px; border-radius:20px;
+    text-transform:uppercase;
+  }
+  .badge.live{background:rgba(63,214,255,.18);color:var(--speed-blue);border:1px solid var(--speed-blue);box-shadow:0 0 12px rgba(63,214,255,.25)}
+  .badge.shop{background:rgba(255,210,63,.18);color:var(--signal-yellow);border:1px solid var(--signal-yellow);box-shadow:0 0 12px rgba(255,210,63,.25)}
+  .car-card .plate-no{font-family:var(--font-mono);color:var(--muted);font-size:.78rem;letter-spacing:2px;margin-bottom:10px}
+  .car-card h3{font-family:var(--font-head);font-size:1.35rem;margin-bottom:10px;padding-right:80px}
+  .car-card p{color:var(--muted);font-size:.93rem;line-height:1.6;margin-bottom:16px}
+  .spec-list{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+  .spec{font-family:var(--font-mono);font-size:.74rem;background:var(--asphalt);border:1px solid #33373f;padding:4px 9px;border-radius:4px;color:var(--chrome)}
+  .car-card a.drive{
+    font-family:var(--font-head); font-weight:700; font-size:.95rem;
+    color:var(--racing-red); display:inline-flex; align-items:center; gap:6px;
+  }
+  .car-card a.drive:hover{color:var(--signal-yellow)}
+
+  /* ===== LANGUAGES as plates ===== */
+  .lang-strip{display:flex;gap:16px;flex-wrap:wrap;margin-top:18px}
+  .lang-plate{
+    font-family:var(--font-mono); font-weight:700; letter-spacing:1px;
+    background:var(--chrome); color:var(--asphalt);
+    padding:10px 18px; border-radius:4px; border:2px solid var(--asphalt);
+    box-shadow:0 0 0 2px var(--speed-blue);
+    font-size:.88rem;
+  }
+
+  /* ===== CONTACT ===== */
+  .contact-block{
+    background:var(--tarmac);
+    border:1px solid #33373f;
+    border-radius:14px;
+    padding:46px;
+    text-align:center;
+  }
+  .contact-block h2{
+    font-family:var(--font-display); font-size:clamp(1.6rem,4vw,2.3rem);
+    text-transform:uppercase; margin-bottom:14px;
+  }
+  .contact-block p{color:var(--muted);max-width:480px;margin:0 auto 28px}
+  .contact-ctas{display:flex;justify-content:center;gap:16px;flex-wrap:wrap}
+  .contact-ctas .btn-ghost{border-color:var(--muted);color:var(--muted)}
+  .contact-ctas .btn-ghost.todo{opacity:.55;cursor:not-allowed}
+
+  footer{padding:30px 0;text-align:center;font-family:var(--font-mono);font-size:.78rem;color:var(--muted);border-top:1px solid #2a2d35}
+
+  @media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="stripe" aria-hidden="true"></div>
+
+<header>
+  <div class="nav container">
+    <a href="#top" class="plate">VSHL · 03</a>
+    <ul>
+      <li><a href="#about">About</a></li>
+      <li><a href="#journey">Journey</a></li>
+      <li><a href="#garage">Garage</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </div>
+</header>
+
+<section class="hero" id="top">
+  <div class="container">
+    <span class="eyebrow">// Front-end &amp; Backend Developer</span>
+    <h1>Vishal<br><span>Builds at speed.</span></h1>
+    <p class="lead">Engineering student, full-stack developer, and a guy who'd rather be
+      under a bonnet than in a meeting. I build web apps the way I look at cars —
+      every part should earn its place.</p>
+    <div class="hero-ctas">
+      <a class="btn btn-fill" href="#garage">View the garage</a>
+      <a class="btn btn-ghost" href="#contact">Get in touch</a>
+    </div>
+  </div>
+
+  <div class="gauge-wrap" aria-hidden="true">
+    <svg viewBox="0 0 200 200" style="filter:drop-shadow(0 0 14px rgba(63,214,255,.25))">
+      <circle cx="100" cy="100" r="86" fill="none" stroke="#33373f" stroke-width="10"/>
+      <circle cx="100" cy="100" r="86" fill="none" stroke="#ff3b4e" stroke-width="10"
+        stroke-dasharray="405" stroke-dashoffset="121" stroke-linecap="round"
+        transform="rotate(135 100 100)"/>
+      <line x1="100" y1="100" x2="150" y2="60" stroke="#ffd23f" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="100" cy="100" r="6" fill="#ffd23f"/>
+      <text x="100" y="135" text-anchor="middle" font-family="Space Mono" font-size="22" fill="#ffffff" font-weight="700">7.0</text>
+      <text x="100" y="155" text-anchor="middle" font-family="Space Mono" font-size="10" fill="#aab1bd">CGPA / 10</text>
+    </svg>
+    <div class="gauge-label">RUNNING WARM</div>
+  </div>
+</section>
+
+<section id="about">
+  <div class="container">
+    <div class="section-head">
+      <span class="tag">Dashboard</span>
+      <h2 class="section-title">Specs &amp; Skills</h2>
+    </div>
+
+    <div class="dash">
+      <div class="dash-card">
+        <h3>Who's driving</h3>
+        <p>I'm Vishal Vinayagaraj — currently in 3rd year of B.Sc Computer Science, on a
+          credit-transfer program: my degree runs through PSG Institute of Advance Studies,
+          and 4th year transfers to Leeds Beckett University in the UK. I work across the
+          stack — front-end, back-end, databases, and embedded systems — and I've also
+          interned in ethical hacking &amp; cyber security, so I build with security in mind,
+          not just function.</p>
+        <p style="margin-top:10px">Outside of code: driving and exploring cars, badminton,
+          and I'm currently picking up photography and editing.</p>
+        <div class="stat-row">
+          <div class="stat"><div class="num">7.0</div><div class="lbl">CGPA</div></div>
+          <div class="stat"><div class="num">3rd</div><div class="lbl">Year</div></div>
+          <div class="stat"><div class="num">4</div><div class="lbl">Languages</div></div>
+        </div>
+        <div class="lang-strip">
+          <span class="lang-plate">TAMIL</span>
+          <span class="lang-plate">TELUGU</span>
+          <span class="lang-plate">ENGLISH</span>
+          <span class="lang-plate">HINDI</span>
+        </div>
+        <h3 style="margin-top:26px">Off the clock</h3>
+        <div class="lang-strip">
+          <span class="lang-plate">🚗 DRIVING</span>
+          <span class="lang-plate">🏸 BADMINTON</span>
+          <span class="lang-plate">📷 PHOTOGRAPHY</span>
+          <span class="lang-plate">🎬 EDITING</span>
+        </div>
+      </div>
+
+      <div class="dash-card">
+        <h3>Tank levels</h3>
+        <div class="fuel-row">
+          <div class="fuel-item">
+            <div class="fuel-top"><span>Front-end Development</span><span class="pct">85%</span></div>
+            <div class="fuel-bar"><div class="fuel-fill" style="width:85%"></div></div>
+          </div>
+          <div class="fuel-item">
+            <div class="fuel-top"><span>Back-end Development</span><span class="pct">80%</span></div>
+            <div class="fuel-bar"><div class="fuel-fill" style="width:80%"></div></div>
+          </div>
+          <div class="fuel-item">
+            <div class="fuel-top"><span>Databases</span><span class="pct">75%</span></div>
+            <div class="fuel-bar"><div class="fuel-fill" style="width:75%"></div></div>
+          </div>
+          <div class="fuel-item">
+            <div class="fuel-top"><span>Embedded Systems</span><span class="pct">65%</span></div>
+            <div class="fuel-bar"><div class="fuel-fill" style="width:65%"></div></div>
+          </div>
+          <div class="fuel-item">
+            <div class="fuel-top"><span>Ethical Hacking &amp; Cyber Security</span><span class="pct">70%</span></div>
+            <div class="fuel-bar"><div class="fuel-fill" style="width:70%"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="journey">
+  <div class="container">
+    <div class="section-head">
+      <span class="tag">Route so far</span>
+      <h2 class="section-title">The Journey</h2>
+    </div>
+    <div class="road">
+      <div class="stop">
+        <div class="when">10TH GRADE</div>
+        <h4>Edustar</h4>
+        <p>Where it all started.</p>
+      </div>
+      <div class="stop">
+        <div class="when">12TH GRADE</div>
+        <h4>Edustar</h4>
+        <p>Built the foundation before heading into engineering.</p>
+      </div>
+      <div class="stop">
+        <div class="when">YEAR 1 – 3 · IN PROGRESS</div>
+        <h4>PSG Institute of Advance Studies</h4>
+        <p>Engineering degree, credit-transfer track. Currently entering 3rd year, CGPA 7.0.</p>
+      </div>
+      <div class="stop">
+        <div class="when">YEAR 4 · UPCOMING</div>
+        <h4>Leeds Beckett University, UK</h4>
+        <p>Final year of the credit-transfer program — next stop on the route.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="garage">
+  <div class="container">
+    <div class="section-head">
+      <span class="tag">The Garage</span>
+      <h2 class="section-title">Projects</h2>
+    </div>
+    <div class="garage-grid">
+
+      <div class="car-card">
+        <span class="badge live">On the road</span>
+        <div class="plate-no">PROJECT · 01</div>
+        <h3>Vishal Polyboards</h3>
+        <p>A business site for a recycled-board mill near Sivakasi. Built the product
+          catalogue (grey board, duplex, calendar board, kraft), an about/process page,
+          and a quote-request flow with a live map and one-tap WhatsApp enquiry —
+          so a customer can send grade, GSM and quantity without filling a contact form
+          buried three clicks deep.</p>
+        <div class="spec-list">
+          <span class="spec">HTML</span><span class="spec">CSS</span><span class="spec">JavaScript</span>
+        </div>
+        <a class="drive" href="https://vishal-polyboards.vercel.app/" target="_blank" rel="noopener">Take it for a drive →</a>
+      </div>
+
+      <div class="car-card">
+        <span class="badge shop">In the shop</span>
+        <div class="plate-no">PROJECT · 02</div>
+        <h3>Hospital Management System</h3>
+        <p>A system to manage patient records, doctor schedules and appointment
+          bookings from one dashboard. Handles role-based access for staff vs admin,
+          and a relational database underneath to keep patient history and
+          appointments in sync.</p>
+        <div class="spec-list">
+          <span class="spec">Front-end</span><span class="spec">Back-end</span><span class="spec">Database</span>
+        </div>
+      </div>
+
+      <div class="car-card">
+        <span class="badge shop">In the shop</span>
+        <div class="plate-no">PROJECT · 03</div>
+        <h3>Chennai Bus Booking App</h3>
+        <p>An app for booking intercity/local buses across Chennai — search by route,
+          pick seats, confirm a booking. Back-end handles seat availability and booking
+          state so two people can't book the same seat at once.</p>
+        <div class="spec-list">
+          <span class="spec">Front-end</span><span class="spec">Back-end</span><span class="spec">Database</span>
+        </div>
+      </div>
+
+      <div class="car-card">
+        <span class="badge shop">In the shop</span>
+        <div class="plate-no">STARTUP · 01</div>
+        <h3>Bamboo Products Platform</h3>
+        <p>My own startup-in-progress: an online + offline platform selling
+          bamboo-based products. Building out the storefront and ordering flow for
+          online buyers, alongside an offline distribution side — early stage, actively
+          building.</p>
+        <div class="spec-list">
+          <span class="spec">E-commerce</span><span class="spec">Full-stack</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="container">
+    <div class="contact-block">
+      <h2>Let's connect</h2>
+      <p>Want to talk about a project, or just talk cars? Reach out below.</p>
+      <div class="contact-ctas">
+        <a class="btn btn-ghost" href="https://github.com/vishal07-art" target="_blank" rel="noopener">GitHub</a>
+        <a class="btn btn-ghost todo" id="linkedin-link" href="#" onclick="return false;">LinkedIn — add your link</a>
+        <a class="btn btn-ghost" href="tel:+916374139647">Call · +91 6374139647</a>
+        <a class="btn btn-ghost" href="https://wa.me/916374139647" target="_blank" rel="noopener">WhatsApp</a>
+        <a class="btn btn-ghost" href="mailto:vishalvinaygaraj@gmail.com">Email</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">VISHAL VINAYAGARAJ · BUILT WITH HTML / CSS / JS · © <span id="year"></span></div>
+</footer>
+
+<script>
+  document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
